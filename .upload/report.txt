@@ -1,0 +1,5 @@
+part0 ok
+part1 ok
+part2 missing
+part3 missing
+ok=0
