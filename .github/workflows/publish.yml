@@ -1,0 +1,28 @@
+name: Publish game
+
+on:
+  push:
+    paths:
+      - .upload/part3.txt
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          cat .upload/part0.txt .upload/part1.txt .upload/part2.txt .upload/part3.txt | tr -d '\n\r ' | base64 -d | gunzip > crown-rush.html
+          echo "403e552429dbee03fdd487ded6b63da53fa0d9bb0a076523582fe335778b08a6  crown-rush.html" | sha256sum -c -
+          test "$(stat -c%s crown-rush.html)" = "99821"
+          rm -rf .upload .github/workflows/publish.yml
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Crown Rush game file"
+          git push
